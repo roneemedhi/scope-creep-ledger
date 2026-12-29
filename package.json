@@ -1,0 +1,11 @@
+{
+  "description": "Log extra client requests, see unpaid value, and copy a calm change note.",
+  "license": "MIT",
+  "name": "scope-creep-ledger",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

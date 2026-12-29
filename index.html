@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scope Creep Ledger — price the friendly extras</title>
+<meta name="description" content="Log extra client requests, see the unpaid value against your agreed fee, and copy a calm change note in under a minute.">
+<link rel="canonical" href="https://scopeledger.productbyronee.me/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scope Creep Ledger">
+<meta property="og:description" content="Log extra client requests, see the unpaid value, and copy a calm change note in under a minute.">
+<meta property="og:url" content="https://scopeledger.productbyronee.me/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23f7ecd2'/%3E%3Cpath d='M14 18h36M14 30h36M14 42h24' stroke='%231b2a4a' stroke-width='4'/%3E%3Ccircle cx='46' cy='44' r='10' fill='none' stroke='%23b42318' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <div>
+      <p class="kicker">For freelancers, consultants and boutique agencies</p>
+      <h1>Scope Creep Ledger</h1>
+      <p class="lede">Extra requests arrive as friendly messages. Log them here, see what they are worth, and send one calm change note.</p>
+    </div>
+    <div class="stamp" aria-hidden="true">Unpaid<br>extras</div>
+  </div>
+  <div class="wrap">
+    <p id="adminBadge" class="admin-badge" hidden>Admin unlocked, full access</p>
+    <p id="adminNote" class="admin-note" hidden>Admin note: enquiry call to action is hidden and every note tone is available.</p>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <section class="rail" aria-labelledby="settingsHeading">
+    <h2 id="settingsHeading">Project settings</h2>
+    <form id="settingsForm" novalidate>
+      <label for="projectLabel">Project or client label</label>
+      <input id="projectLabel" name="projectLabel" type="text" maxlength="120" autocomplete="off">
+      <label for="agreedFee">Agreed fee</label>
+      <input id="agreedFee" name="agreedFee" type="number" min="0" step="any" inputmode="decimal">
+      <label for="currency">Currency</label>
+      <select id="currency" name="currency">
+        <option value="INR">INR ₹</option>
+        <option value="USD">USD $</option>
+        <option value="GBP">GBP £</option>
+        <option value="EUR">EUR €</option>
+      </select>
+      <label for="hourlyRate">Hourly rate</label>
+      <input id="hourlyRate" name="hourlyRate" type="number" min="0" step="any" inputmode="decimal">
+      <label for="includedRevisions">Included revisions</label>
+      <input id="includedRevisions" name="includedRevisions" type="number" min="0" max="100" step="1" inputmode="numeric">
+      <p class="hint">Settings save automatically in this browser only.</p>
+    </form>
+
+    <hr class="rule">
+    <h2>Add a request</h2>
+    <form id="addForm" novalidate>
+      <label for="reqTitle">Request title</label>
+      <input id="reqTitle" type="text" maxlength="300" placeholder="e.g. Extra landing page" aria-describedby="titleError">
+      <p id="titleError" class="error" role="alert" hidden></p>
+      <label for="reqType">Type</label>
+      <select id="reqType">
+        <option value="extra deliverable">Extra deliverable</option>
+        <option value="revision">Revision</option>
+        <option value="rush work">Rush work</option>
+        <option value="meeting">Meeting</option>
+        <option value="other">Other</option>
+      </select>
+      <label for="reqHours">Estimated hours</label>
+      <input id="reqHours" type="number" min="0" max="200" step="any" inputmode="decimal" placeholder="e.g. 3" aria-describedby="hoursError">
+      <p id="hoursError" class="error" role="alert" hidden></p>
+      <label for="reqStatus">Status</label>
+      <select id="reqStatus">
+        <option value="unpaid">Unpaid</option>
+        <option value="approved">Approved</option>
+        <option value="declined">Declined</option>
+        <option value="included">Included</option>
+      </select>
+      <button type="submit" class="btn primary">Add to ledger</button>
+    </form>
+
+    <div class="actions">
+      <button type="button" id="loadSample" class="btn">Load sample</button>
+      <button type="button" id="clearAll" class="btn danger">Clear all</button>
+      <button type="button" id="exportCsv" class="btn">Export CSV</button>
+    </div>
+    <p id="actionStatus" class="hint" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="ledger" aria-labelledby="ledgerHeading">
+    <div class="totals" aria-live="polite">
+      <div class="total-card"><span>Unpaid hours</span><strong id="unpaidHours">0</strong></div>
+      <div class="total-card"><span>Unpaid value</span><strong id="unpaidValue">₹0</strong></div>
+      <div class="total-card"><span>Approved extras</span><strong id="approvedValue">₹0</strong></div>
+      <div class="total-card"><span>Creep vs fee</span><strong id="creepPercent">0%</strong></div>
+    </div>
+    <div id="verdict" class="verdict healthy">
+      <h2 id="verdictLabel">Healthy</h2>
+      <p id="verdictMessage"></p>
+    </div>
+
+    <h2 id="ledgerHeading">Ledger</h2>
+    <p id="emptyState" class="empty">No requests logged yet. Add the first friendly extra on the left, or load the fictional sample.</p>
+    <div class="table-wrap">
+      <table id="ledgerTable" hidden>
+        <thead><tr><th scope="col">Request</th><th scope="col">Type</th><th scope="col">Hours</th><th scope="col">Value</th><th scope="col">Status</th><th scope="col">Remove</th></tr></thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+
+    <section class="note-box" aria-labelledby="noteHeading">
+      <h2 id="noteHeading">Change note</h2>
+      <label for="tone">Tone</label>
+      <select id="tone">
+        <option value="polite">Polite</option>
+        <option value="firm">Firm</option>
+        <option value="friendly">Friendly</option>
+      </select>
+      <label for="noteText">Generated note</label>
+      <textarea id="noteText" rows="14" readonly></textarea>
+      <div class="actions">
+        <button type="button" id="copyNote" class="btn primary">Copy note</button>
+        <button type="button" id="downloadNote" class="btn">Download .txt</button>
+      </div>
+      <p id="copyStatus" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="enquiryCta" class="enquiry">
+      <h2>Want this inside your client workflow?</h2>
+      <p>Enquire about a custom client-workflow setup for your practice. Enquiry only, no payment is taken here.</p>
+      <a class="btn primary link-btn" href="https://www.linkedin.com/in/roneemedhi/" target="_blank" rel="noopener noreferrer">Enquire on LinkedIn</a>
+    </section>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <p>© Ronee Medhi · <a href="https://productbyronee.me/">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi/">LinkedIn</a></p>
+</footer>
+<script src="https://auth.productbyronee.me/admin-check.js"></script>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

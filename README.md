@@ -2,9 +2,13 @@
 
 Log friendly extra client requests, see the unpaid value against your agreed fee, and copy a calm change note in under a minute.
 
-**Live Interactive Demo: [Launch App](https://scopeledger.productbyronee.me)** — proposed address, awaiting approval, not live yet.
+**Live Interactive Demo: [Launch App](https://scopeledger.productbyronee.me)**
 
 **Full Executive Portfolio: [productbyronee.me](https://productbyronee.me)**
+
+![Scope Creep Ledger desktop preview](docs/preview-desktop.png)
+
+![Scope Creep Ledger phone preview](docs/preview-phone.png)
 
 ## Overview
 

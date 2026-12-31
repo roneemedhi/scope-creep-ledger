@@ -12,6 +12,9 @@
 <meta property="og:url" content="https://scopeledger.productbyronee.me/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23f7ecd2'/%3E%3Cpath d='M14 18h36M14 30h36M14 42h24' stroke='%231b2a4a' stroke-width='4'/%3E%3Ccircle cx='46' cy='44' r='10' fill='none' stroke='%23b42318' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7ecd2">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171208">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -22,7 +25,8 @@
       <h1>Scope Creep Ledger</h1>
       <p class="lede">Extra requests arrive as friendly messages. Log them here, see what they are worth, and send one calm change note.</p>
     </div>
-    <div class="stamp" aria-hidden="true">Unpaid<br>extras</div>
+    <div class="masthead-side"><div class="stamp" aria-hidden="true">Unpaid<br>extras</div>
+    <button class="btn theme-toggle" type="button" aria-pressed="false">Dark theme</button></div>
   </div>
   <div class="wrap">
     <p id="adminBadge" class="admin-badge" hidden>Admin unlocked, full access</p>
@@ -37,7 +41,7 @@
       <label for="projectLabel">Project or client label</label>
       <input id="projectLabel" name="projectLabel" type="text" maxlength="120" autocomplete="off">
       <label for="agreedFee">Agreed fee</label>
-      <input id="agreedFee" name="agreedFee" type="number" min="0" step="any" inputmode="decimal">
+      <input id="agreedFee" name="agreedFee" type="number" min="0" max="1000000" step="any" inputmode="decimal">
       <label for="currency">Currency</label>
       <select id="currency" name="currency">
         <option value="INR">INR ₹</option>
@@ -46,10 +50,11 @@
         <option value="EUR">EUR €</option>
       </select>
       <label for="hourlyRate">Hourly rate</label>
-      <input id="hourlyRate" name="hourlyRate" type="number" min="0" step="any" inputmode="decimal">
+      <input id="hourlyRate" name="hourlyRate" type="number" min="0" max="1000000" step="any" inputmode="decimal">
       <label for="includedRevisions">Included revisions</label>
       <input id="includedRevisions" name="includedRevisions" type="number" min="0" max="100" step="1" inputmode="numeric">
-      <p class="hint">Settings save automatically in this browser only.</p>
+      <p class="hint">Settings save automatically in this browser only. Money and rate values are limited to 0 to 1,000,000.</p>
+      <p id="clampNote" class="hint" role="status" aria-live="polite"></p>
     </form>
 
     <hr class="rule">

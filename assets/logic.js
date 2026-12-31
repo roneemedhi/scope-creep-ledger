@@ -2,18 +2,25 @@ export const CURRENCIES = { INR: '₹', USD: '$', GBP: '£', EUR: '€' };
 export const TYPES = ['extra deliverable', 'revision', 'rush work', 'meeting', 'other'];
 export const STATUSES = ['unpaid', 'approved', 'declined', 'included'];
 
+export function clampNumber(value, min = 0, max = 1000000, fallback = 0) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
 export function formatMoney(amount, currency = 'INR') {
   const symbol = CURRENCIES[currency] || '₹';
-  const n = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+  const n = clampNumber(amount, -1000000000000, 1000000000000, 0);
   return `${symbol}${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 }
 
 export function validateRequest(input = {}) {
   const errors = {};
-  const title = String(input.title ?? '').trim();
+  const title = String(input.title ?? '').trim().slice(0, 300);
   const hours = Number(input.hours);
   if (!title) errors.title = 'Give the request a short title.';
   if (!Number.isFinite(hours) || hours <= 0) errors.hours = 'Hours must be more than 0.';
+  else if (hours > 1000000) errors.hours = 'Hours are limited to 1,000,000. Enter 200 or less for one entry, and split larger work into separate entries.';
   else if (hours > 200) errors.hours = 'Hours must be 200 or less. Split larger work into separate entries.';
   if (input.type && !TYPES.includes(input.type)) errors.type = 'Choose a valid type.';
   if (input.status && !STATUSES.includes(input.status)) errors.status = 'Choose a valid status.';
@@ -21,18 +28,18 @@ export function validateRequest(input = {}) {
 }
 
 export function entryValue(entry, hourlyRate) {
-  const h = Number(entry?.hours) || 0;
-  const r = Number(hourlyRate) || 0;
-  return Math.round(h * r * 100) / 100;
+  const h = clampNumber(entry?.hours, 0, 1000000, 0);
+  const r = clampNumber(hourlyRate, 0, 1000000, 0);
+  return Math.round(clampNumber(h * r, 0, 1000000000000, 0) * 100) / 100;
 }
 
 export function computeTotals(entries = [], settings = {}) {
-  const rate = Number(settings.hourlyRate) || 0;
-  const fee = Number(settings.agreedFee) || 0;
+  const rate = clampNumber(settings.hourlyRate, 0, 1000000, 0);
+  const fee = clampNumber(settings.agreedFee, 0, 1000000, 0);
   let unpaidHours = 0, unpaidValue = 0, approvedValue = 0, approvedHours = 0;
   let includedHours = 0, declinedHours = 0;
   for (const e of entries) {
-    const h = Number(e.hours) || 0;
+    const h = clampNumber(e.hours, 0, 1000000, 0);
     const v = entryValue(e, rate);
     if (e.status === 'unpaid') { unpaidHours += h; unpaidValue += v; }
     else if (e.status === 'approved') { approvedHours += h; approvedValue += v; }
@@ -41,13 +48,13 @@ export function computeTotals(entries = [], settings = {}) {
   }
   unpaidValue = Math.round(unpaidValue * 100) / 100;
   approvedValue = Math.round(approvedValue * 100) / 100;
-  const creepPercent = fee > 0 ? Math.round((unpaidValue / fee) * 1000) / 10 : 0;
+  const creepPercent = fee > 0 ? clampNumber(Math.round((unpaidValue / fee) * 1000) / 10, 0, 1000000, 0) : 0;
   return { unpaidHours: round1(unpaidHours), unpaidValue, approvedHours: round1(approvedHours), approvedValue, includedHours: round1(includedHours), declinedHours: round1(declinedHours), creepPercent, count: entries.length };
 }
 function round1(n) { return Math.round(n * 10) / 10; }
 
 export function verdictFor(creepPercent, unpaidHours = 0) {
-  const p = Number(creepPercent) || 0;
+  const p = clampNumber(creepPercent, 0, 1000000, 0);
   if (p >= 15 || unpaidHours >= 20) return { level: 'serious', label: 'Serious scope creep', message: 'Unpaid extras are now a material share of the agreed fee. Pause new extras and agree a change, a scope swap, or a new deadline before continuing.' };
   if (p >= 5 || unpaidHours >= 5) return { level: 'watch', label: 'Watch it', message: 'Small extras are adding up. Send a friendly change note now while the list is still short.' };
   return { level: 'healthy', label: 'Healthy', message: 'Extras are within a manageable range. Keep logging requests as they arrive so nothing slips through.' };
@@ -104,7 +111,7 @@ export function sanitiseState(raw) {
   const s = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
   const settings = {
     projectLabel: String(s.projectLabel ?? fallback.settings.projectLabel).slice(0, 120),
-    agreedFee: clampNumber(s.agreedFee, 0, 100000000, fallback.settings.agreedFee),
+    agreedFee: clampNumber(s.agreedFee, 0, 1000000, fallback.settings.agreedFee),
     currency: CURRENCIES[s.currency] ? s.currency : 'INR',
     hourlyRate: clampNumber(s.hourlyRate, 0, 1000000, fallback.settings.hourlyRate),
     includedRevisions: Math.round(clampNumber(s.includedRevisions, 0, 100, fallback.settings.includedRevisions))
@@ -123,10 +130,6 @@ export function sanitiseState(raw) {
     };
   }).filter(Boolean) : [];
   return { settings, entries };
-}
-function clampNumber(v, min, max, fallback) {
-  const n = Number(v);
-  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 }
 
 export function defaultState() {

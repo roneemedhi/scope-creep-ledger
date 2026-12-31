@@ -1,4 +1,4 @@
-import { computeTotals, verdictFor, buildChangeNote, toCSV, validateRequest, formatMoney, entryValue, sanitiseState, sampleState, defaultState, STATUSES } from './logic.js';
+import { computeTotals, verdictFor, buildChangeNote, toCSV, validateRequest, formatMoney, entryValue, sanitiseState, sampleState, defaultState, STATUSES, clampNumber } from './logic.js';
 
 const KEY = 'scope-creep-ledger-v1';
 let state = load();
@@ -29,6 +29,18 @@ function syncSettingsInputs() {
   els.currency.value = state.settings.currency;
   els.hourlyRate.value = state.settings.hourlyRate;
   els.includedRevisions.value = state.settings.includedRevisions;
+}
+function clampField(el, max, label) {
+  if (el.value === '') return;
+  const raw = Number(el.value);
+  if (!Number.isFinite(raw)) return;
+  const first = clampNumber(raw, 0, 1000000, 0);
+  const limited = clampNumber(first, 0, max, 0);
+  if (limited !== raw) {
+    el.value = String(limited);
+    const note = $('clampNote');
+    if (note) note.textContent = `${label} is limited to ${max.toLocaleString('en-GB')}, so ${raw.toLocaleString('en-GB')} was changed to ${limited.toLocaleString('en-GB')}. Values are first limited to 0 to 1,000,000.`;
+  }
 }
 function readSettings() {
   state.settings = sanitiseState({ settings: {
@@ -91,8 +103,14 @@ function render(syncInputs = true) {
 
 for (const el of [els.projectLabel, els.agreedFee, els.currency, els.hourlyRate, els.includedRevisions]) {
   el.addEventListener('input', readSettings);
-  el.addEventListener('change', readSettings);
+  el.addEventListener('change', () => {
+    clampField(els.agreedFee, 1000000, 'Agreed fee');
+    clampField(els.hourlyRate, 1000000, 'Hourly rate');
+    clampField(els.includedRevisions, 100, 'Included revisions');
+    readSettings();
+  });
 }
+els.reqHours.addEventListener('change', () => clampField(els.reqHours, 200, 'Estimated hours'));
 els.tone.addEventListener('change', () => render(false));
 
 els.addForm.addEventListener('submit', ev => {

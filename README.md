@@ -25,6 +25,7 @@ Everything runs in the browser. Data is stored only in the visitor's own local s
 - Change-note generator in polite, firm, or friendly tone, naming unpaid items and offering approve, swap scope, or move deadline options.
 - Copy to clipboard with fallback, download the note as text, and export the ledger as CSV.
 - Fictional sample data, clear-all with confirmation, and local persistence with sanitised restore.
+- Light and dark themes with a saved choice, system preference on first visit, WCAG AA text and 48px controls in both themes. Money and rate inputs are limited to 0 to 1,000,000 with a plain-English note when a value is changed.
 
 ## Tech Stack
 

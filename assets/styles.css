@@ -75,3 +75,31 @@ td select{min-width:118px}
   .btn:hover{transform:none}
   .stamp{transform:none}
 }
+
+/* Batch 5 theme audit: AA light/dark tokens, 48px targets, overlap-free. */
+[data-theme="light"]{color-scheme:light;--paper:#f7ecd2;--paper2:#fffaf0;--surface:#ffffff;--ink:#1b2a4a;--muted:#4a4232;--red:#b42318;--line:#8a7a55;--green:#1f6b3a;--amber:#8a5a00;--on-ink:#ffffff;--healthy-bg:#eef6ee;--watch-bg:#fff4d6;--serious-bg:#fdeceb}
+[data-theme="dark"]{color-scheme:dark;--paper:#171208;--paper2:#241c12;--surface:#2a2118;--ink:#f0e6cf;--muted:#d8c9a8;--red:#ffb4a2;--line:#a68d5f;--green:#a7d7a8;--amber:#ffd479;--on-ink:#241c12;--healthy-bg:#22301f;--watch-bg:#3a2d12;--serious-bg:#3d2018}
+[data-theme="dark"] body{background-image:repeating-linear-gradient(transparent,transparent 31px,rgba(240,230,207,.08) 32px)}
+.masthead-side{display:flex;flex-direction:column;gap:14px;align-items:flex-end;flex:0 0 auto}
+.masthead-inner{flex-wrap:wrap}
+.stamp{background:var(--paper2)}
+.admin-badge{background:var(--ink);color:var(--on-ink)}
+input,select,textarea{background:var(--surface);color:var(--ink);border-color:var(--line);min-height:48px}
+.btn{min-height:48px} .btn.primary{background:var(--ink);color:var(--on-ink)}
+.total-card,.empty,table{background:var(--surface)}
+.remove-btn{background:var(--surface);min-height:48px;min-width:48px}
+.verdict{background:var(--healthy-bg)} .verdict.watch{background:var(--watch-bg)} .verdict.serious{background:var(--serious-bg)}
+.footer a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px}
+.rail,.ledger,.total-card,.layout>*{min-width:0}
+h1,h2,.lede,td.title{overflow-wrap:break-word}
+@media (max-width:900px){.masthead-side{align-items:flex-start}}
+@media (max-width:640px){
+  table,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{border-bottom:2px solid var(--line);padding:10px 0}
+  td{border-bottom:0;padding:6px 2px}
+  td select{width:100%;min-width:0}
+}
+table{table-layout:fixed} td.title{min-width:0} td select{min-width:0;width:100%} th,td{overflow-wrap:anywhere}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+th:nth-child(1){width:24%} th:nth-child(2){width:18%} th:nth-child(3){width:9%} th:nth-child(4){width:14%} th:nth-child(5){width:19%} th:nth-child(6){width:16%}
